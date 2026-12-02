@@ -23,6 +23,56 @@ onepy_detach_console(void)
     FreeConsole();
 }
 
+static BOOL CALLBACK
+onepy_find_window(HWND hwnd, LPARAM param)
+{
+    DWORD pid = 0;
+    GetWindowThreadProcessId(hwnd, &pid);
+    if (pid == GetCurrentProcessId() && IsWindowVisible(hwnd)) {
+        *(BOOL *)param = TRUE;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static BOOL
+onepy_has_window(void)
+{
+    BOOL found = FALSE;
+    EnumWindows(onepy_find_window, (LPARAM)&found);
+    return found;
+}
+
+/* .pyw apps often leave non-daemon threads running after their last window
+   closes. Exit once no visible window remains, so the executable is released. */
+static DWORD WINAPI
+onepy_watchdog(LPVOID param)
+{
+    while (!onepy_has_window()) {
+        Sleep(200);
+    }
+
+    int gone_ms = 0;
+    for (;;) {
+        if (onepy_has_window()) {
+            gone_ms = 0;
+        }
+        else {
+            gone_ms += 200;
+            if (gone_ms >= 3000) {
+                ExitProcess(0);
+            }
+        }
+        Sleep(200);
+    }
+}
+
+static void
+onepy_start_watchdog(void)
+{
+    CreateThread(NULL, 0, onepy_watchdog, NULL, 0, NULL);
+}
+
 /* Turn path into the first existing <exe-stem>.py, .pyw, .pyc or .pyz. */
 static int
 onepy_find_script(wchar_t *path)
@@ -68,6 +118,7 @@ onepy_main(int argc, wchar_t **argv)
         const wchar_t *ext = wcsrchr(script, L'.');
         if (ext != NULL && _wcsicmp(ext, L".pyw") == 0) {
             onepy_detach_console();
+            onepy_start_watchdog();
         }
         wchar_t *autorun_argv[] = {argv[0], script, NULL};
         return Py_Main(2, autorun_argv);

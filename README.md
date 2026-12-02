@@ -10,7 +10,7 @@ onepy.exe -c "print('hello')"
 onepy.exe
 ```
 
-With no arguments, OnePy runs a sibling `<exe-name>.py`, `.pyw`, `.pyc`, or `.pyz` if present. Otherwise, it starts the interactive interpreter. `.pyw` runs without a console window.
+With no arguments, OnePy runs a sibling `<exe-name>.py`, `.pyw`, `.pyc`, or `.pyz` if present. Otherwise, it starts the interactive interpreter. `.pyw` runs without a console window and exits shortly after its last visible window closes.
 
 ## Configuration
 
