@@ -58,7 +58,7 @@ jobs:
           ./PCbuild/build-onepy.ps1
           $exe = Join-Path 'dist' $env:ONEPY_ASSET
           if (-not (Test-Path $exe)) { throw "Build did not produce $exe" }
-          $version = (& ./PCbuild/amd64/python.exe -c "import sys; print('.'.join(map(str, sys.version_info[:3])))").Trim()
+          $version = (& ./PCbuild/amd64/python.exe -c "import sys; print(sys.version.split()[0])").Trim()
           $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
           "version=$version" >> $env:GITHUB_OUTPUT
           "size=$size" >> $env:GITHUB_OUTPUT
@@ -69,7 +69,7 @@ jobs:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: OnePy ${{ steps.meta.outputs.tag }}
           body: |
-            OnePy single-file build based on Python ${{ steps.build.outputs.version }}
+            OnePy single-file build
 
             - Based on Python: ${{ steps.build.outputs.version }}
             - Tag: `${{ steps.meta.outputs.tag }}`
