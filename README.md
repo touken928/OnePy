@@ -26,8 +26,6 @@ import site
 
 A `._pth` file enables isolated mode and disables `site` unless `import site` is specified. The frozen standard library remains available.
 
-### Packages
-
 Install pip using [`get-pip.py`](https://bootstrap.pypa.io/get-pip.py):
 
 ```powershell
