@@ -7,7 +7,7 @@ compressed with UPX.
 
 ## Features
 
-- One executable: `onepy-<yyyymmdd>.exe`
+- One executable: `onepy.exe`
 - Full standard library frozen into the binary
 - Built-in `ssl`, `sqlite3`, `ctypes`, `hashlib`, `decimal`, `zstd`,
   `asyncio`, `multiprocessing`, and more
@@ -27,15 +27,15 @@ The script fetches externals, builds the static dependencies, builds CPython,
 freezes the standard library, links the core into `python.exe`, and writes:
 
 ```text
-dist\onepy-<yyyymmdd>.exe
+dist\onepy.exe
 ```
 
 ## Releases
 
 Push a tag in `vYYYY.MM.DD` format (for example `v2026.12.02`).
-`.github/workflows/onepy-release.yml` builds `onepy-20261202.exe` and publishes
-it with minimal release notes containing the Python version, tag, commit, and
-asset name.
+`.github/workflows/onepy-release.yml` builds `onepy.exe` and publishes it with
+minimal release notes containing the Python version, tag, commit, and asset
+name.
 
 ## CI
 

@@ -30,10 +30,8 @@ jobs:
           if ($tag -notmatch '^v(\d{4})\.(\d{2})\.(\d{2})$') {
             throw "Tag must match vYYYY.MM.DD (got: $tag)"
           }
-          $date = "$($Matches[1])$($Matches[2])$($Matches[3])"
           "tag=$tag" >> $env:GITHUB_OUTPUT
-          "date=$date" >> $env:GITHUB_OUTPUT
-          "asset=onepy-$date.exe" >> $env:GITHUB_OUTPUT
+          "asset=onepy.exe" >> $env:GITHUB_OUTPUT
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,7 +59,6 @@ jobs:
         id: build
         shell: pwsh
         env:
-          ONEPY_DATE: ${{ steps.meta.outputs.date }}
           ONEPY_ASSET: ${{ steps.meta.outputs.asset }}
         run: |
           ./PCbuild/build-onepy.ps1
