@@ -42,7 +42,15 @@ commit, and asset name.
 Tracking upstream
 -----------------
 
-``main`` tracks ``upstream/3.14``:
+Remote configuration is local to each clone. On a new machine, add the
+upstream remote once:
+
+::
+
+    git remote add upstream https://github.com/python/cpython.git
+    git fetch upstream
+
+Then sync:
 
 ::
 
