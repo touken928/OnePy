@@ -9,7 +9,7 @@ compressed with UPX.
 Features
 --------
 
-- One executable: ``onepy-<python-version>-<date>.exe``
+- One executable: ``onepy-<yyyymmdd>.exe``
 - Full standard library frozen into the binary
 - Built-in ``ssl``, ``sqlite3``, ``ctypes``, ``hashlib``, ``decimal``,
   ``zstd``, ``asyncio``, ``multiprocessing``, and more
@@ -29,13 +29,15 @@ Requirements: Windows, Visual Studio 2022+ (x64), Strawberry Perl, and UPX.
 The script fetches externals, builds the static dependencies, builds CPython,
 freezes the standard library, links the core into ``python.exe``, and writes::
 
-    dist\onepy-<python-version>-<date>.exe
+    dist\onepy-<yyyymmdd>.exe
 
 Releases
 --------
 
-``.github/workflows/onepy-release.yml`` builds on every published release and
-uploads the compressed executable to that release.
+Push a tag in ``vYYYY.MM.DD`` format (for example ``v2026.12.02``).
+``.github/workflows/onepy-release.yml`` builds ``onepy-20261202.exe`` and
+publishes it with minimal release notes containing the Python version, tag,
+commit, and asset name.
 
 Tracking upstream
 -----------------

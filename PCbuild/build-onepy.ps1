@@ -126,8 +126,8 @@ Invoke-Native link $linkArgs
 # --- 6. Package the executable ------------------------------------------------
 Write-Host '==> Packaging'
 $version = (& $py -c "import sys; print('%d.%d.%d' % sys.version_info[:3])").Trim()
-$date = [DateTime]::UtcNow.ToString('yyyyMMdd')
-$asset = "onepy-$version-$date.exe"
+$date = if ($env:ONEPY_DATE) { $env:ONEPY_DATE } else { [DateTime]::UtcNow.ToString('yyyyMMdd') }
+$asset = if ($env:ONEPY_ASSET) { $env:ONEPY_ASSET } else { "onepy-$date.exe" }
 
 New-Item -ItemType Directory -Force 'dist' | Out-Null
 Copy-Item 'PCbuild\amd64\python.exe' "dist\$asset" -Force
