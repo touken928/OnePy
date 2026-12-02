@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Extension modules compiled directly into pythoncore.  Keep this list in
+    sync with PC/config_builtin_modules.h.
+  -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(bz2Dir);$(zstdDir)lib\;$(zstdDir)lib\common;$(zstdDir)lib\compress;$(zstdDir)lib\decompress;$(zstdDir)lib\dictBuilder;$(sqlite3Dir);$(lzmaDir)src/liblzma/api;..\Modules\expat;..\Modules\_ctypes;$(libffiIncludeDir);$(opensslIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>BUILD_LIBMPDEC;SQLITE_ENABLE_MATH_FUNCTIONS;SQLITE_ENABLE_FTS4;SQLITE_ENABLE_FTS5;SQLITE_ENABLE_RTREE;SQLITE_OMIT_AUTOINIT;_CRT_SECURE_NO_WARNINGS;XML_STATIC;PY_SQLITE_HAVE_SERIALIZE;PY_SQLITE_ENABLE_LOAD_EXTENSION;USING_MALLOC_CLOSURE_DOT_C=1;FFI_BUILDING;ZSTD_MULTITHREAD=1;LZMA_API_STATIC;_FILE_OFFSET_BITS=64;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Platform)' == 'x64'">CONFIG_64;ANSI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(opensslOutDir);$(libffiOutDir);$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libcrypto.lib;libssl.lib;libffi-8.lib;liblzma$(PyDebugExt).lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- Python extension implementations and their bundled C libraries. -->
+  <ItemGroup>
+    <ClCompile Include="..\Modules\_asynciomodule.c" />
+    <ClCompile Include="..\Modules\_bz2module.c" />
+    <ClCompile Include="$(bz2Dir)\blocksort.c" />
+    <ClCompile Include="$(bz2Dir)\bzlib.c" />
+    <ClCompile Include="$(bz2Dir)\compress.c" />
+    <ClCompile Include="$(bz2Dir)\crctable.c" />
+    <ClCompile Include="$(bz2Dir)\decompress.c" />
+    <ClCompile Include="$(bz2Dir)\huffman.c" />
+    <ClCompile Include="$(bz2Dir)\randtable.c" />
+    <ClCompile Include="..\Modules\_ctypes\_ctypes.c" />
+    <ClCompile Include="..\Modules\_ctypes\callbacks.c"><PreprocessorDefinitions>Py_NO_ENABLE_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+    <ClCompile Include="..\Modules\_ctypes\callproc.c" />
+    <ClCompile Include="..\Modules\_ctypes\cfield.c" />
+    <ClCompile Include="..\Modules\_ctypes\malloc_closure.c" />
+    <ClCompile Include="..\Modules\_ctypes\stgdict.c" />
+    <ClCompile Include="..\Modules\_decimal\_decimal.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\basearith.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\constants.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\context.c"><ObjectFileName>$(IntDir)mpd_context.obj</ObjectFileName><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\convolute.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\crt.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\difradix2.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\fnt.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\fourstep.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\io.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\mpalloc.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\mpdecimal.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\numbertheory.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\sixstep.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="$(mpdecimalDir)\libmpdec\transpose.c"><AdditionalIncludeDirectories>$(mpdecimalDir)\libmpdec;..\Modules\_decimal;..\Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <ClCompile Include="..\Modules\_elementtree.c" />
+    <ClCompile Include="..\Modules\_hashopenssl.c" />
+    <ClCompile Include="..\Modules\_lzmamodule.c" />
+    <ClCompile Include="..\Modules\_multiprocessing\multiprocessing.c" />
+    <ClCompile Include="..\Modules\_multiprocessing\semaphore.c" />
+    <ClCompile Include="..\Modules\overlapped.c" />
+    <ClCompile Include="..\Modules\_queuemodule.c" />
+    <ClCompile Include="..\Modules\_remote_debugging_module.c" />
+    <ClCompile Include="..\Modules\socketmodule.c" />
+    <ClCompile Include="..\Modules\_sqlite\connection.c" />
+    <ClCompile Include="..\Modules\_sqlite\cursor.c" />
+    <ClCompile Include="..\Modules\_sqlite\microprotocols.c" />
+    <ClCompile Include="..\Modules\_sqlite\module.c" />
+    <ClCompile Include="..\Modules\_sqlite\prepare_protocol.c" />
+    <ClCompile Include="..\Modules\_sqlite\row.c" />
+    <ClCompile Include="..\Modules\_sqlite\statement.c" />
+    <ClCompile Include="..\Modules\_sqlite\util.c" />
+    <ClCompile Include="..\Modules\_sqlite\blob.c" />
+    <ClCompile Include="$(sqlite3Dir)\sqlite3.c" />
+    <ClCompile Include="..\Modules\_ssl.c" />
+    <ClCompile Include="..\Modules\_uuidmodule.c" />
+    <ClCompile Include="..\PC\_wmimodule.cpp" />
+    <ClCompile Include="..\Modules\_zoneinfo.c" />
+    <ClCompile Include="..\Modules\_zstd\_zstdmodule.c" />
+    <ClCompile Include="..\Modules\_zstd\compressor.c" />
+    <ClCompile Include="..\Modules\_zstd\decompressor.c" />
+    <ClCompile Include="..\Modules\_zstd\zstddict.c" />
+    <ClCompile Include="$(zstdDir)lib\common\debug.c" />
+    <ClCompile Include="$(zstdDir)lib\common\entropy_common.c" />
+    <ClCompile Include="$(zstdDir)lib\common\error_private.c" />
+    <ClCompile Include="$(zstdDir)lib\common\fse_decompress.c" />
+    <ClCompile Include="$(zstdDir)lib\common\pool.c" />
+    <ClCompile Include="$(zstdDir)lib\common\threading.c" />
+    <ClCompile Include="$(zstdDir)lib\common\xxhash.c" />
+    <ClCompile Include="$(zstdDir)lib\common\zstd_common.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\fse_compress.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\hist.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\huf_compress.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_compress.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_compress_literals.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_compress_sequences.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_compress_superblock.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_double_fast.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_fast.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_lazy.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_ldm.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_opt.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstd_preSplit.c" />
+    <ClCompile Include="$(zstdDir)lib\compress\zstdmt_compress.c" />
+    <ClCompile Include="$(zstdDir)lib\decompress\huf_decompress.c" />
+    <ClCompile Include="$(zstdDir)lib\decompress\zstd_ddict.c" />
+    <ClCompile Include="$(zstdDir)lib\decompress\zstd_decompress.c" />
+    <ClCompile Include="$(zstdDir)lib\decompress\zstd_decompress_block.c" />
+    <ClCompile Include="$(zstdDir)lib\dictBuilder\cover.c" />
+    <ClCompile Include="$(zstdDir)lib\dictBuilder\divsufsort.c" />
+    <ClCompile Include="$(zstdDir)lib\dictBuilder\fastcover.c" />
+    <ClCompile Include="$(zstdDir)lib\dictBuilder\zdict.c" />
+    <ClCompile Include="..\Modules\pyexpat.c" />
+    <ClCompile Include="..\Modules\expat\xcs.c" />
+    <ClCompile Include="..\Modules\expat\xmlparse.c" />
+    <ClCompile Include="..\Modules\expat\xmlrole.c" />
+    <ClCompile Include="..\Modules\expat\xmltok.c" />
+    <ClCompile Include="..\Modules\selectmodule.c" />
+    <ClCompile Include="..\Modules\unicodedata.c" />
+    <ClCompile Include="..\PC\winsound.c" />
+  </ItemGroup>
+
+  <!-- Projects that provide static libraries used by the built-in modules. -->
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)liblzma.vcxproj">
+      <Project>{12728250-16EC-4DC6-94D7-E21DD88947F8}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+</Project>

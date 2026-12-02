@@ -81,6 +81,17 @@ FROZEN = [
         ]),
     # (End of stuff you could delete.)
 ]
+
+# Freeze the complete standard library from the generated module list.
+_FROZEN_STDLIB = os.path.join(os.path.dirname(__file__), 'frozen_stdlib.txt')
+if os.path.exists(_FROZEN_STDLIB):
+    with open(_FROZEN_STDLIB, encoding='utf-8') as f:
+        specs = [
+            line.strip() for line in f
+            if line.strip() and not line.lstrip().startswith('#')
+        ]
+    FROZEN.append(('stdlib - all', specs))
+
 BOOTSTRAP = {
     'importlib._bootstrap',
     'importlib._bootstrap_external',
