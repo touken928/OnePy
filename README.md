@@ -28,7 +28,7 @@ A `._pth` file enables isolated mode and disables `site` unless `import site` is
 
 ### Packages
 
-Install pip using `get-pip.py`:
+Install pip using [`get-pip.py`](https://bootstrap.pypa.io/get-pip.py):
 
 ```powershell
 onepy.exe get-pip.py
