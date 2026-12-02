@@ -82,7 +82,7 @@ Invoke-Native lib (@('/nologo',"/out:$ffiOut\libffi-8.lib") + $ffiObjects)
 
 # --- 4. Build CPython (first pass bootstraps _freeze_module) --------------------
 Write-Host '==> Building CPython (bootstrap)'
-cmd /c 'PCbuild\build.bat -p x64 -c Release -k'
+cmd /c 'PCbuild\build.bat -p x64 -c Release -k /p:Onepy=true'
 if ($LASTEXITCODE -ne 0) { throw 'bootstrap build failed' }
 
 Write-Host '==> Regenerating frozen stdlib'
@@ -90,7 +90,7 @@ $py = Join-Path $root 'PCbuild\amd64\python.exe'
 Invoke-Native $py @('-X','utf8','Tools\build\freeze_modules.py')
 
 Write-Host '==> Building CPython (final)'
-cmd /c 'PCbuild\build.bat -p x64 -c Release -t Rebuild -k'
+cmd /c 'PCbuild\build.bat -p x64 -c Release -t Rebuild -k /p:Onepy=true'
 if ($LASTEXITCODE -ne 0) { throw 'final build failed' }
 
 # --- 5. Link the core statically into python.exe -------------------------------

@@ -8,6 +8,9 @@ compressed with UPX.
 ## Features
 
 - One executable: `onepy.exe`
+- With no arguments, automatically runs a sibling `<exe-name>.py`, `.pyw`,
+  `.pyc`, or `.pyz` when present
+- `.pyw` autorun detaches the console created for it, similar to `pythonw.exe`
 - Full standard library frozen into the binary
 - Built-in `ssl`, `sqlite3`, `ctypes`, `hashlib`, `decimal`, `zstd`,
   `asyncio`, `multiprocessing`, and more
