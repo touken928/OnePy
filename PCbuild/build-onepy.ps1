@@ -131,10 +131,6 @@ $asset = if ($env:ONEPY_ASSET) { $env:ONEPY_ASSET } else { "onepy.exe" }
 New-Item -ItemType Directory -Force 'dist' | Out-Null
 Copy-Item 'PCbuild\amd64\python.exe' "dist\$asset" -Force
 
-Write-Host '==> Compressing with UPX'
-Invoke-Native upx @('--best','--lzma',"dist\$asset")
-Invoke-Native upx @('-t',"dist\$asset")
-
 Write-Host '==> Smoke test'
 & "dist\$asset" -c "import ssl, sqlite3, ctypes, hashlib, compression.zstd; print('onepy ok')"
 if ($LASTEXITCODE -ne 0) { throw 'smoke test failed' }

@@ -49,12 +49,6 @@ jobs:
         with:
           arch: x64
 
-      - name: Install UPX
-        shell: pwsh
-        run: |
-          choco install upx -y --no-progress
-          upx --version
-
       - name: Build onepy
         id: build
         shell: pwsh

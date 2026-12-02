@@ -1,9 +1,8 @@
 # OnePy
 
 OnePy is a custom CPython 3.14 build that produces a single, self-contained
-Windows executable. The standard library is frozen into the interpreter, the
-optional extension modules are linked into the core, and the result is
-compressed with UPX.
+Windows executable. The standard library is frozen into the interpreter and the
+optional extension modules are linked into the core.
 
 ## Features
 
@@ -16,11 +15,10 @@ compressed with UPX.
   `asyncio`, `multiprocessing`, and more
 - Static OpenSSL, libffi, SQLite, liblzma, and zlib-ng
 - No external DLLs beyond Windows system libraries
-- UPX-compressed release artifacts
 
 ## Build
 
-Requirements: Windows, Visual Studio 2022+ (x64), Strawberry Perl, and UPX.
+Requirements: Windows, Visual Studio 2022+ (x64), and Strawberry Perl.
 
 ```powershell
 PCbuild\build-onepy.ps1
