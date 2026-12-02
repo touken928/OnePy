@@ -78,9 +78,9 @@ jobs:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: OnePy ${{ steps.meta.outputs.tag }}
           body: |
-            OnePy single-file build
+            OnePy single-file build based on Python ${{ steps.build.outputs.version }}
 
-            - Python: ${{ steps.build.outputs.version }}
+            - Based on Python: ${{ steps.build.outputs.version }}
             - Tag: `${{ steps.meta.outputs.tag }}`
             - Commit: `${{ github.sha }}`
             - Asset: `${{ steps.meta.outputs.asset }}` (${{ steps.build.outputs.size }} MB)
