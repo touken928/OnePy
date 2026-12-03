@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Injected via /p:ForceImportBeforeCppTargets=... by onepy/build.ps1 so
+    upstream PCbuild/*.vcxproj and *.props files require zero modifications.
+    Keep the extension module list in sync with onepy/builtins.h.
+  -->
+
+  <!-- 1. _freeze_module: include generated stdlib freeze items -->
+  <Import Project="$(PySourcePath)build\onepy\frozen_modules.props"
+          Condition="'$(MSBuildProjectName)' == '_freeze_module' and Exists('$(PySourcePath)build\onepy\frozen_modules.props')" />
+
+  <!-- 2. pythoncore: compile built-in extensions and generated frozen.c -->
+  <ItemDefinitionGroup Condition="'$(MSBuildProjectName)' == 'pythoncore'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(bz2Dir);$(zstdDir)lib\;$(zstdDir)lib\common;$(zstdDir)lib\compress;$(zstdDir)lib\decompress;$(zstdDir)lib\dictBuilder;$(sqlite3Dir);$(lzmaDir)src\liblzma\api;$(PySourcePath)Modules\expat;$(PySourcePath)Modules\_ctypes;$(libffiIncludeDir);$(opensslIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>BUILD_LIBMPDEC;SQLITE_ENABLE_MATH_FUNCTIONS;SQLITE_ENABLE_FTS4;SQLITE_ENABLE_FTS5;SQLITE_ENABLE_RTREE;SQLITE_OMIT_AUTOINIT;_CRT_SECURE_NO_WARNINGS;XML_STATIC;PY_SQLITE_HAVE_SERIALIZE;PY_SQLITE_ENABLE_LOAD_EXTENSION;USING_MALLOC_CLOSURE_DOT_C=1;FFI_BUILDING;ZSTD_MULTITHREAD=1;LZMA_API_STATIC;_FILE_OFFSET_BITS=64;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Platform)' == 'x64'">CONFIG_64;ANSI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'pythoncore'">
+    <!-- Use OnePy's generated frozen.c instead of mutating Python/frozen.c -->
+    <ClCompile Remove="..\Python\frozen.c" />
+    <ClCompile Include="$(PySourcePath)build\onepy\frozen.c">
+      <AdditionalIncludeDirectories>$(GeneratedFrozenModulesDir)Python;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+
+    <!-- Built-in extension modules and bundled C libraries -->
+    <ClCompile Include="$(PySourcePath)Modules\_asynciomodule.c" />
+
+    <ClCompile Include="$(PySourcePath)Modules\_bz2module.c;
+                        $(bz2Dir)blocksort.c;
+                        $(bz2Dir)bzlib.c;
+                        $(bz2Dir)compress.c;
+                        $(bz2Dir)crctable.c;
+                        $(bz2Dir)decompress.c;
+                        $(bz2Dir)huffman.c;
+                        $(bz2Dir)randtable.c" />
+
+    <ClCompile Include="$(PySourcePath)Modules\_ctypes\_ctypes.c;
+                        $(PySourcePath)Modules\_ctypes\callproc.c;
+                        $(PySourcePath)Modules\_ctypes\cfield.c;
+                        $(PySourcePath)Modules\_ctypes\malloc_closure.c;
+                        $(PySourcePath)Modules\_ctypes\stgdict.c" />
+    <ClCompile Include="$(PySourcePath)Modules\_ctypes\callbacks.c">
+      <PreprocessorDefinitions>Py_NO_ENABLE_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+
+    <ClCompile Include="$(PySourcePath)Modules\_decimal\_decimal.c;
+                        $(mpdecimalDir)libmpdec\basearith.c;
+                        $(mpdecimalDir)libmpdec\constants.c;
+                        $(mpdecimalDir)libmpdec\convolute.c;
+                        $(mpdecimalDir)libmpdec\crt.c;
+                        $(mpdecimalDir)libmpdec\difradix2.c;
+                        $(mpdecimalDir)libmpdec\fnt.c;
+                        $(mpdecimalDir)libmpdec\fourstep.c;
+                        $(mpdecimalDir)libmpdec\io.c;
+                        $(mpdecimalDir)libmpdec\mpalloc.c;
+                        $(mpdecimalDir)libmpdec\mpdecimal.c;
+                        $(mpdecimalDir)libmpdec\numbertheory.c;
+                        $(mpdecimalDir)libmpdec\sixstep.c;
+                        $(mpdecimalDir)libmpdec\transpose.c">
+      <AdditionalIncludeDirectories>$(mpdecimalDir)libmpdec;$(PySourcePath)Modules\_decimal;$(PySourcePath)Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="$(mpdecimalDir)libmpdec\context.c">
+      <ObjectFileName>$(IntDir)mpd_context.obj</ObjectFileName>
+      <AdditionalIncludeDirectories>$(mpdecimalDir)libmpdec;$(PySourcePath)Modules\_decimal;$(PySourcePath)Modules\_decimal\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+
+    <ClCompile Include="$(PySourcePath)Modules\_elementtree.c;
+                        $(PySourcePath)Modules\_hashopenssl.c;
+                        $(PySourcePath)Modules\_lzmamodule.c;
+                        $(PySourcePath)Modules\_multiprocessing\multiprocessing.c;
+                        $(PySourcePath)Modules\_multiprocessing\semaphore.c;
+                        $(PySourcePath)Modules\overlapped.c;
+                        $(PySourcePath)Modules\_queuemodule.c;
+                        $(PySourcePath)Modules\_remote_debugging_module.c;
+                        $(PySourcePath)Modules\socketmodule.c" />
+
+    <ClCompile Include="$(PySourcePath)Modules\_sqlite\blob.c;
+                        $(PySourcePath)Modules\_sqlite\connection.c;
+                        $(PySourcePath)Modules\_sqlite\cursor.c;
+                        $(PySourcePath)Modules\_sqlite\microprotocols.c;
+                        $(PySourcePath)Modules\_sqlite\module.c;
+                        $(PySourcePath)Modules\_sqlite\prepare_protocol.c;
+                        $(PySourcePath)Modules\_sqlite\row.c;
+                        $(PySourcePath)Modules\_sqlite\statement.c;
+                        $(PySourcePath)Modules\_sqlite\util.c;
+                        $(sqlite3Dir)sqlite3.c" />
+
+    <ClCompile Include="$(PySourcePath)Modules\_ssl.c;
+                        $(PySourcePath)Modules\_uuidmodule.c;
+                        $(PySourcePath)PC\_wmimodule.cpp;
+                        $(PySourcePath)Modules\_zoneinfo.c" />
+
+    <ClCompile Include="$(PySourcePath)Modules\_zstd\_zstdmodule.c;
+                        $(PySourcePath)Modules\_zstd\compressor.c;
+                        $(PySourcePath)Modules\_zstd\decompressor.c;
+                        $(PySourcePath)Modules\_zstd\zstddict.c;
+                        $(zstdDir)lib\common\debug.c;
+                        $(zstdDir)lib\common\entropy_common.c;
+                        $(zstdDir)lib\common\error_private.c;
+                        $(zstdDir)lib\common\fse_decompress.c;
+                        $(zstdDir)lib\common\pool.c;
+                        $(zstdDir)lib\common\threading.c;
+                        $(zstdDir)lib\common\xxhash.c;
+                        $(zstdDir)lib\common\zstd_common.c;
+                        $(zstdDir)lib\compress\fse_compress.c;
+                        $(zstdDir)lib\compress\hist.c;
+                        $(zstdDir)lib\compress\huf_compress.c;
+                        $(zstdDir)lib\compress\zstd_compress.c;
+                        $(zstdDir)lib\compress\zstd_compress_literals.c;
+                        $(zstdDir)lib\compress\zstd_compress_sequences.c;
+                        $(zstdDir)lib\compress\zstd_compress_superblock.c;
+                        $(zstdDir)lib\compress\zstd_double_fast.c;
+                        $(zstdDir)lib\compress\zstd_fast.c;
+                        $(zstdDir)lib\compress\zstd_lazy.c;
+                        $(zstdDir)lib\compress\zstd_ldm.c;
+                        $(zstdDir)lib\compress\zstd_opt.c;
+                        $(zstdDir)lib\compress\zstd_preSplit.c;
+                        $(zstdDir)lib\compress\zstdmt_compress.c;
+                        $(zstdDir)lib\decompress\huf_decompress.c;
+                        $(zstdDir)lib\decompress\zstd_ddict.c;
+                        $(zstdDir)lib\decompress\zstd_decompress.c;
+                        $(zstdDir)lib\decompress\zstd_decompress_block.c;
+                        $(zstdDir)lib\dictBuilder\cover.c;
+                        $(zstdDir)lib\dictBuilder\divsufsort.c;
+                        $(zstdDir)lib\dictBuilder\fastcover.c;
+                        $(zstdDir)lib\dictBuilder\zdict.c" />
+
+    <ClCompile Include="$(PySourcePath)Modules\pyexpat.c;
+                        $(PySourcePath)Modules\expat\xcs.c;
+                        $(PySourcePath)Modules\expat\xmlparse.c;
+                        $(PySourcePath)Modules\expat\xmlrole.c;
+                        $(PySourcePath)Modules\expat\xmltok.c;
+                        $(PySourcePath)Modules\selectmodule.c;
+                        $(PySourcePath)Modules\unicodedata.c;
+                        $(PySourcePath)PC\winsound.c" />
+  </ItemGroup>
+
+  <!-- 3. python: compile OnePy's entry point instead of Programs/python.c -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'python'">
+    <ClCompile Remove="..\Programs\python.c" />
+    <ClCompile Include="$(PySourcePath)onepy\main.c" />
+  </ItemGroup>
+</Project>

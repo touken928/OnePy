@@ -308,11 +308,8 @@ dl_funcptr _PyImport_FindSharedFuncptrWindows(const char *prefix,
                           PY_MAJOR_VERSION,PY_MINOR_VERSION);
             import_python = GetPythonImport(hDLL);
 
-            /* A statically linked core is hosted by python.exe/pythonw.exe. */
             if (import_python &&
-                _stricmp(buffer,import_python) &&
-                _stricmp(import_python, "python.exe") &&
-                _stricmp(import_python, "pythonw.exe")) {
+                _stricmp(buffer,import_python)) {
                 PyErr_Format(PyExc_ImportError,
                              "Module use of %.150s conflicts "
                              "with this version of Python.",

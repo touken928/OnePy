@@ -78,11 +78,6 @@ extern PyObject* PyInit__io(void);
 extern PyObject* PyInit__pickle(void);
 extern PyObject* PyInit_atexit(void);
 extern PyObject* _PyWarnings_Init(void);
-
-#ifdef ONEPY_BUILTINS
-#include "config_builtin_modules.h"
-#endif
-
 extern PyObject* PyInit__string(void);
 extern PyObject* PyInit__stat(void);
 extern PyObject* PyInit__opcode(void);
@@ -175,9 +170,6 @@ struct _inittab _PyImport_Inittab[] = {
     {"_codecs_tw", PyInit__codecs_tw},
 
 /* tools/freeze/makeconfig.py marker for additional "_inittab" entries */
-#ifdef ONEPY_BUILTINS
-    ONEPY_BUILTIN_MODULES
-#endif
 /* -- ADDMODULE MARKER 2 -- */
 
     /* This module "lives in" with marshal.c */

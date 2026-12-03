@@ -1,46 +1,61 @@
-/* OnePy: run a sibling script when started without arguments. */
-
-#ifndef ONEPY_AUTORUN_H
-#define ONEPY_AUTORUN_H
+/* OnePy entry point: register built-in extensions and autorun sibling scripts. */
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+
+#include "Python.h"
+#include "builtins.h"
 
 /* Long paths are limited to 32767 characters on Windows. */
 #define ONEPY_PATH_MAX 32768
 
-/* Detach from the console for .pyw, so it behaves like pythonw.exe even when
-   the console is hosted by Windows Terminal. */
+/* Populated by DllMain in pythonXY.dll; point it at this executable so
+   sys.dllhandle and ctypes.pythonapi work with the statically linked core. */
+extern HMODULE PyWin_DLLhModule;
+
+/* Detach from the console for .pyw, matching pythonw.exe. Only hide the
+   console window when this process is its sole owner (e.g. Explorer launch),
+   so an existing interactive terminal is not hidden. */
 static void
 onepy_detach_console(void)
 {
-    HWND console = GetConsoleWindow();
-    if (console != NULL) {
-        ShowWindow(console, SW_HIDE);
+    DWORD pids[2];
+    if (GetConsoleProcessList(pids, 2) == 1) {
+        HWND console = GetConsoleWindow();
+        if (console != NULL) {
+            ShowWindow(console, SW_HIDE);
+        }
     }
     FreeConsole();
 }
 
+typedef struct {
+    DWORD pid;
+    BOOL found;
+} onepy_window_search;
+
 static BOOL CALLBACK
 onepy_find_window(HWND hwnd, LPARAM param)
 {
+    onepy_window_search *search = (onepy_window_search *)param;
     DWORD pid = 0;
     GetWindowThreadProcessId(hwnd, &pid);
-    if (pid == GetCurrentProcessId() && IsWindowVisible(hwnd)) {
-        *(BOOL *)param = TRUE;
+    if (pid == search->pid && IsWindowVisible(hwnd)) {
+        search->found = TRUE;
         return FALSE;
     }
     return TRUE;
 }
 
 static BOOL
-onepy_has_window(void)
+onepy_has_window(DWORD pid)
 {
-    BOOL found = FALSE;
-    EnumWindows(onepy_find_window, (LPARAM)&found);
-    return found;
+    onepy_window_search search = {pid, FALSE};
+    EnumWindows(onepy_find_window, (LPARAM)&search);
+    return search.found;
 }
 
 /* .pyw apps often leave non-daemon threads running after their last window
@@ -48,13 +63,16 @@ onepy_has_window(void)
 static DWORD WINAPI
 onepy_watchdog(LPVOID param)
 {
-    while (!onepy_has_window()) {
+    (void)param;
+    DWORD pid = GetCurrentProcessId();
+
+    while (!onepy_has_window(pid)) {
         Sleep(200);
     }
 
     int gone_ms = 0;
     for (;;) {
-        if (onepy_has_window()) {
+        if (onepy_has_window(pid)) {
             gone_ms = 0;
         }
         else {
@@ -70,14 +88,20 @@ onepy_watchdog(LPVOID param)
 static void
 onepy_start_watchdog(void)
 {
-    CreateThread(NULL, 0, onepy_watchdog, NULL, 0, NULL);
+    HANDLE thread = CreateThread(NULL, 0, onepy_watchdog, NULL, 0, NULL);
+    if (thread != NULL) {
+        CloseHandle(thread);
+    }
 }
 
-/* Turn path into the first existing <exe-stem>.py, .pyw, .pyc or .pyz. */
+/* Resolve path to the first existing <exe-stem>.py, .pyw, .pyc, or .pyz.
+   Sets *is_pyw when the matched script has the .pyw extension. */
 static int
-onepy_find_script(wchar_t *path)
+onepy_find_script(wchar_t *path, int *is_pyw)
 {
-    static const wchar_t *extensions[] = {L".py", L".pyw", L".pyc", L".pyz"};
+    static const wchar_t *const extensions[] = {
+        L".py", L".pyw", L".pyc", L".pyz"
+    };
 
     DWORD length = GetModuleFileNameW(NULL, path, ONEPY_PATH_MAX);
     if (length == 0 || length >= ONEPY_PATH_MAX) {
@@ -104,19 +128,27 @@ onepy_find_script(wchar_t *path)
         if (attrs != INVALID_FILE_ATTRIBUTES
             && !(attrs & FILE_ATTRIBUTE_DIRECTORY))
         {
+            *is_pyw = (i == 1);
             return 1;
         }
     }
     return 0;
 }
 
-static int
-onepy_main(int argc, wchar_t **argv)
+int
+wmain(int argc, wchar_t **argv)
 {
-    wchar_t script[ONEPY_PATH_MAX];
-    if (argc == 1 && onepy_find_script(script)) {
-        const wchar_t *ext = wcsrchr(script, L'.');
-        if (ext != NULL && _wcsicmp(ext, L".pyw") == 0) {
+    PyWin_DLLhModule = GetModuleHandleW(NULL);
+
+    if (PyImport_ExtendInittab(onepy_inittab) != 0) {
+        fputws(L"onepy: failed to register built-in modules\n", stderr);
+        return 1;
+    }
+
+    static wchar_t script[ONEPY_PATH_MAX];
+    int is_pyw = 0;
+    if (argc == 1 && onepy_find_script(script, &is_pyw)) {
+        if (is_pyw) {
             onepy_detach_console();
             onepy_start_watchdog();
         }
@@ -125,5 +157,3 @@ onepy_main(int argc, wchar_t **argv)
     }
     return Py_Main(argc, argv);
 }
-
-#endif  /* ONEPY_AUTORUN_H */

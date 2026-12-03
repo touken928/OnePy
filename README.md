@@ -41,10 +41,10 @@ When using `onepy._pth`, include `Lib\site-packages` and `import site` to enable
 Build OnePy:
 
 ```powershell
-PCbuild\build-onepy.ps1
+onepy\build.ps1
 ```
 
-The script fetches externals, builds static dependencies and CPython, freezes the standard library, links the core into `python.exe`, and produces `dist\onepy.exe`.
+The script fetches externals, builds static OpenSSL and libffi, freezes the standard library, compiles CPython with built-in extensions, and links `dist\onepy.exe`. All OnePy-specific build files and entry-point code live under `onepy/`, keeping the upstream CPython diff minimal (`Modules/getpath.py` only).
 
 ### Releases and CI
 

@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.meta.outputs.tag }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python (build helper)
         uses: actions/setup-python@v5
@@ -55,10 +55,10 @@ jobs:
         env:
           ONEPY_ASSET: ${{ steps.meta.outputs.asset }}
         run: |
-          ./PCbuild/build-onepy.ps1
+          ./onepy/build.ps1
           $exe = Join-Path 'dist' $env:ONEPY_ASSET
           if (-not (Test-Path $exe)) { throw "Build did not produce $exe" }
-          $version = (& ./PCbuild/amd64/python.exe -c "import sys; print(sys.version.split()[0])").Trim()
+          $version = (& $exe -c "import sys; print(sys.version.split()[0])").Trim()
           $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)
           "version=$version" >> $env:GITHUB_OUTPUT
           "size=$size" >> $env:GITHUB_OUTPUT

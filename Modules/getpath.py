@@ -644,10 +644,11 @@ else:
 
     if PREFIX and not prefix:
         prefix = PREFIX
-        # Frozen stdlib builds have no on-disk landmarks.
+        if not any(isfile(joinpath(prefix, f)) for f in STDLIB_LANDMARKS):
+            warn('Could not find platform independent libraries <prefix>')
 
     if not prefix:
-        prefix = abspath('')
+        prefix = executable_dir or abspath('')
 
 
     # Detect exec_prefix by searching from executable for the platstdlib_dir
