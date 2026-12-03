@@ -153,8 +153,7 @@ if ($needLibffi) {
     $ffiObjects += $w64Obj
 
     $asm = "$ffiObj\win64.asm"
-    & cl (@('/nologo','/EP') + $ffiIncludes + $ffiDefines + @("$libffiSrcDir\src\x86\win64_intel.S")) > $asm
-    if ($LASTEXITCODE -ne 0) { throw 'preprocessing win64_intel.S failed' }
+    Invoke-Native cl (@('/nologo','/P','/EP',"/Fi$asm") + $ffiIncludes + $ffiDefines + @("$libffiSrcDir\src\x86\win64_intel.S"))
     $asmObj = "$ffiObj\win64.obj"
     Invoke-Native ml64 @('/nologo','/c',"/Fo$asmObj",$asm)
     $ffiObjects += $asmObj
@@ -247,7 +246,7 @@ try {
         $smokeCode = @'
 import os, sys, ssl, sqlite3, ctypes, hashlib, decimal, bz2, lzma
 import compression.zstd, xml.etree.ElementTree, multiprocessing, asyncio, zoneinfo, winsound, unicodedata
-assert os.path.normcase(sys.prefix) == os.path.normcase(os.path.dirname(sys.executable)), (sys.prefix, sys.executable)
+assert os.path.samefile(sys.prefix, os.path.dirname(sys.executable)), (sys.prefix, sys.executable)
 assert sys.dllhandle != 0, sys.dllhandle
 assert ctypes.pythonapi.Py_GetVersion is not None
 print('onepy ok', sys.version.split()[0])
